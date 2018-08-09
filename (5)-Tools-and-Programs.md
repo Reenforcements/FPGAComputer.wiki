@@ -4,6 +4,8 @@ This section describes the various programs I wrote along the way.
 
 # Python Tools
 
+These are programs that I wrote to make development practical/more efficient.
+
 ## communicate.py
 **Requires pyelftools, pySerial**
 
@@ -48,3 +50,24 @@ This program converts a png image into a hex text file that can be directly uplo
 
 
 # C Programs for the Processor
+
+These are programs that I wrote to run on the finished processor.
+
+## KeyboardSevenSeg
+
+This program tests the seven segment display and the keyboard. The description for this program was taken from the top of the c file.
+
+```
+Increment a counter once when the up arrow is pressed.
+Decrement a counter once when the down arrow is press.
+Increment/decrement the counter as long as the right/left arrow key is held.
+Press r to reset the counter.
+
+Display the counter on the first four digits of the 7 segment display.
+Display which keys are pressed on the last four digits. 
+The letters A, B, C, D are assigned to each key.
+```
+
+## DisplayTest
+
+This program tests the computer's LED matrix. It displays a sequence of test images on the display in a loop. If an arrow key is pressed, the program switches to displaying a solid colored background with a small square on the screen. The square will change colors every second. If the arrow keys are pressed, the square will move around the screen. If the "h" key is held, the buffer won't be cleared as the square moves and you can "draw" things on the screen.
