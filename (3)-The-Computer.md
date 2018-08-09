@@ -79,4 +79,20 @@ int *gpio_modes = (int*) 279;
 *gpio_modes = 0b11111110;
 ```
 
+Here's an example of how VRAM can be written to:
+
+```
+// Create a pointer that points to the start of VRAM.
+char *vram = (char*) 65536;
+
+int *matrix_settings = (int*) 275;
+
+// Fill the buffer with blue pixels.
+for (int i = 0; i < 4096; i++) {
+	*(vram + i) = 0b00000011;
+}
+
+// Write a "1" to make the changes take effect.
+*matrix_settings = 1;
+```
 
