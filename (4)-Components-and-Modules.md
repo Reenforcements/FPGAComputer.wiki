@@ -45,12 +45,39 @@ This module ties all the smaller modules together that make up the processor:
 
 In addition, the Processor module also provides a number of other functionalities through extra connections and modules:
 
-- External memory control
-- LED matrix control
+-  Writeback connections for using the ALU result immediately in the next clock cycle.
+- External memory control. Used by the SerialCommandProcessor module for reading/writing Memory externally.
+- LED matrix control. Drives the LED matrix display.
+- Swappable LED matrix buffers. Allows rendering in an offscreen buffer until ready to display. Buffers can then be swapped by writing to a matrix control register.
+- Keyboard communication and keyboard memory.
+- Special registers such a millisecond counter, a microsecond counter, seven segment display register, PC start address register, and GPIO control registers.
 
 [![A simplified diagram of the processor.](https://github.com/Reenforcements/FPGAComputer/blob/master/Media/ProcessorSimplified.png?raw=true)](https://github.com/Reenforcements/FPGAComputer/blob/master/Media/ProcessorSimplified.png?raw=true)
 
 ###### A simplified diagram of the processor. Click for full size. Arrows that appear out of nowhere and lead into the various modules are control lines. These are set by the Control module. The colored blocks show where pipelining registers are located.
+
+The processor was built to be compatible with the R2000's instruction set, MIPS I. I chose MIPS I with the ultimate goal of being able to compile C to run on the processor. C is much easier to work with than assembly or even machine code. By complying with the MIPS I instruction set, I'm able to use a C compiler when writing my programs. There were some problems I ran into along the way when trying to make model my processor after the R2000.
+
+The first problem I found was that most of the diagrams for a MIPS I processor that you'd find online are incorrect. The actual R2000 had less pipelining and more writeback circuitry than the diagrams would lead you to beleive. First, the branch module needs to execute in the same pipeline stage as the ALU. The second thing the diagrams omit is the writeback circuitry for immediately using an ALU result before it gets written back to the register file.
+
+The second has to do with pipelining. Originally, the processor was not pipelined. This actually introduced problems with running compiled code. The compiler not only assumes the processor is pipelined, it relies on the processor being pipelined. This is evident in tasks such as division. When you do division in C and compile it down to assembly, you get something that looks like this:
+
+```
+ 558:	15400002 	bnez	t2,564 <first+0x148>
+ 55c:	010a001a 	div	zero,t0,t2
+ 560:	0007000d 	break	0x7
+ 564:	2401ffff 	li	at,-1
+ 568:	15410004 	bne	t2,at,57c <first+0x160>
+ 56c:	3c018000 	lui	at,0x8000
+ 570:	15010002 	bne	t0,at,57c <first+0x160>
+ 574:	00000000 	nop
+ 578:	0006000d 	break	0x6
+ 57c:	00004012 	mflo	t0
+ 580:	00008012 	mflo	s0
+ 584:	00008810 	mfhi	s1
+```
+
+To avoid using the result of a division by zero, the compiler performs a "branch if not equal to zero" command. It _then_ performs the division command. If the processor isn't pipelined, the branch would immediately take effect and the division would never even take place. With proper pipelining, the processor has something called a branch delay slot. This means that the processor has time to perform one more command before the branch actually takes effect. Here, the compiler relies on this branch delay slot. Before pipelining, this code did not run correctly on the processor.
 
 ## PC.sv
 
