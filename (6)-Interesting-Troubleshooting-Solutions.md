@@ -1,1 +1,50 @@
-temp
+This section describes interesting problems I ran into along the way and how I solved them.
+
+---
+
+# LED Matrix - The Missing Pin
+
+
+
+# RS232 (UART) Reliability
+
+In order to communicate with the processor and do things like upload programs and download data, I chose to use serial. The simplest serial on the DE2-115 board was the RS232 port. With a USB to RS232 cable, I could easily send and receive data from my laptop. RS232 is essentially just UART, which stands for **U**niversal **A**synchronous **R**eceiver **T**ransmitter. A UART allows you to send and receive data one bit at a time between two different systems.
+
+Most of my problems stemmed from the "A" in the acronym: asynchronous. UART doesn't work off any sort of clock. It instead depends on both sides knowing exactly how fast data will be sent and received.
+
+When I first got my RS232 module somewhat working, I ran into problems where some of the data was sending fine, but some was getting corrupted. I ended up using a software feature called **SignalTap** in Quartus. SignalTap is sort of like an oscilloscope, but it lets you attach probes to wires and registers in your design. I used it to peek at the RXD, TXD, and state machine in my design while it ran on the FPGA. I ended up with three potential issues that, after fixing them, the RS232 serial worked excellently.
+
+The first issue I want to mention is clocks. My computer has a clock that it runs off of, and the FPGA has a clock that it runs off of. If my computer scales its clock down to 50Mhz just like the FPGA, they'll both run at the same rate, right? **WRONG**! Two clocks, even if they specify the same rate, _never run at the exact same rate_. One will always be slightly faster or slower than the other. If you're using two clocks for precise timing in communication, they'll eventually drift out of sync. I think this may have been one of the issues I was having with my communication. Because the protocol is asynchronous, each side needs to keep track of how much time has passed with a counter. This is how a UART knows when each bit should be on the data line for it to receive. When the clocks eventually drift out of sync, the receiver might think its getting a start bit, but in reality it could be bit 2 in the data! My solution was to reset the counter every time a start bit was received. Because the coutner was reset at the start of every byte received, the drift was no longer allowed to accumulate and get worse over the course of several bytes.
+
+Another potential issue I realized was that I was assuming the length of the stop bit was the same size as all the other bits. If the stop bit was longer than I expected, this might've been contributing to the receiver getting out of sync with the transmitter.
+
+The final issue has to do with using inputs from outside the FPGA. When you use inputs from outside the FPGA, you should put them into registers so their values are synchronized with the clock of the FPGA. Before synchronizing my inputs, I was seeing raw inputs in SignalTap being inconsistent with the behavior of my state machine. The other thing you should do is put the value of the synchronization register through a couple more registers in succession before you use the final value. This helps prevent something called metastability which can cause weird behavior and give unpredictable results.
+
+# ModelSim Font Size
+
+I'm running Quartus and its related tools on Ubuntu. I don't think Quartus is intended to run on this flavor of Linux, so I ran into some issues. One of them was the editor in ModelSim had nano sized text. Each letter was quite literally _2 pixels in height_. It was impossible to read. The right side of the screenshot is what it looked like before: 
+
+![ModelSim with a very tiny font.](https://github.com/Reenforcements/FPGAComputer/blob/master/Media/ModelSimBad.png?raw=true)
+
+The solution, which I found [here]() online was to change the font size to the very odd value of `-12`. To do this, perform the following steps while ModelSim isn't running:
+
+- Open ~/.modelsim
+- Find "textFontV2"
+- Change "12" to "-12"
+- Restart ModelSim
+
+After these changes, the editor should look normal like this:
+
+![ModelSim with a proper font size.](https://github.com/Reenforcements/FPGAComputer/blob/master/Media/ModelSimGood.png?raw=true)
+
+# Branch Delay Slot
+
+# Megafunction Wizard Freezing
+
+# The 19GB Compilation
+
+# MIPS R2000 Diagrams
+
+# SystemVerilog - Order of Assignment
+
+# Libraries - What does "_ver" ean?
