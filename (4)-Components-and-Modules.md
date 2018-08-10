@@ -34,6 +34,24 @@ This module interprets the data received by the RS232 module in the form of diff
 
 ## Processor.sv
 
+This module ties all the smaller modules together that make up the processor:
+
+- PC.sv
+- Control.sv
+- RegisterFile.sv
+- ALU.sv
+- Branch.sv
+- Memory.sv
+
+In addition, the Processor module also provides a number of other functionalities through extra connections and modules:
+
+- External memory control
+- LED matrix control
+
+![A simplified diagram of the processor.](https://github.com/Reenforcements/FPGAComputer/blob/master/Media/ProcessorSimplified.png?raw=true)
+
+###### A simplified diagram of the processor. Arrows that appear out of nowhere and lead into the various modules are control lines. These are set by the Control module. The colored blocks show where pipelining registers are located.
+
 ## PC.sv
 
 ## Control.sv
@@ -46,13 +64,13 @@ This module interprets the data received by the RS232 module in the form of diff
 
 ## Branch.sv
 
-## GPIO.sv
-
 ## LEDDisplay.sv
 
 ## PS2Keyboard.sv
 
 ## PS2KeyboardMemory.sv
+
+## GPIO
 
 # Test Modules
 
@@ -70,4 +88,3 @@ These modules are designed to test the module they're named after ("TB" stands f
 - PS2KeyboardMemory_TB.sv
 - RegisterFile_TB.sv
 - RS232_TB.sv
-
