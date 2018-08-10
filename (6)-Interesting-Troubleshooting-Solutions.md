@@ -14,7 +14,9 @@ How do they expect people to drive this matrix? At first I thought, "maybe each 
 
 ###### Picture taken from DFRobot: [https://www.dfrobot.com/wiki/index.php/64x64_RGB_LED_Matrix_-_3mm_pitch_SKU:DFR0499](https://www.dfrobot.com/wiki/index.php/64x64_RGB_LED_Matrix_-_3mm_pitch_SKU:DFR0499)
 
-In the picture, you can clearly see there are 5 decoder lines, not 4. The only difference between mine and these is that I have a "GND" pin where they have a "D" pin. Could it be that my matrix was just mislabelled? I checked one more source to be absolutely sure. If I drove 5v into a pin that really was a GND pin, that would __definitely__ break something. I found one more photo online to confirm my suspicions, and then I went ahead and tested it out. Yes! That was my fifth decoder line. The matrix panel worked!
+In the picture, you can clearly see there are 5 decoder lines, not 4. The only difference between mine and these is that I have a "GND" pin where they have a "D" pin. Could it be that my matrix was just mislabelled? I checked one more source to be absolutely sure. If I drove 5v into a pin that really was a GND pin, that would __definitely__ break something. I found one more photo online to confirm my suspicions, and then I went ahead and tested it out. Yes! That was my fifth decoder line. The matrix panel worked! Here's a picture of the pinout of my LED matrix.
+
+![The RGB LED matrix that I have.](https://github.com/Reenforcements/FPGAComputer/blob/master/Media/LEDMatrixConnectorWrong.jpg?raw=true)
 
 # RS232 (UART) Reliability
 
