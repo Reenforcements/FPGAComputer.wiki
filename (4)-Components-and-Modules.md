@@ -113,7 +113,7 @@ This module handles branching. It produces the next address for the PC based on 
 
 This module drives the LED matrix display. 
 
-The LED matrix has a 1/32 scan rate, which means only 1/32 of the pixels can be on at once. This means only two rows (or 64 of the LEDS) are ON at any given time. In order to display images on the whole display, the driver pulses 
+The LED matrix has a 1/32 scan rate, which means only 1/32 of the pixels can be on at once. This means only two rows (or 64 of the LEDS) can be ON at any given time. In order to display images on the whole display, the driver module pulses each row of LEDs on in succession according to the data stored in the VRAM buffer. This is done so quickly that our eyes can't perceive the LEDs flickering and instead see a steady image on the display. The LEDDisplay module accomplishes this very well.
 
 ## PS2Keyboard.sv
 
@@ -121,13 +121,19 @@ This module handles PS/2 communication with the PS/2 keyboard.
 
 The PS/2 protocol is nearly identical to RS232 serial. The major difference I found is that PS/2 is a _synchronous_ protcol, which means it runs on a clock. This is unlike RS232, which is asynchronous and doesn't use a clock. The other difference is that PS/2 has a parity bit, which is to provide a form of error checking. This parity bit is ignored in my PS/2 receiver implementation. To aid in reliability and prevent metastability, the inputs from the PS/2 keyboard are sent through synchronization registers before they are used.
 
-When a key on a PS/2 keyboard is pressed, it sends out something called a scan code. A scan code is usually a single byte. This tells the computer that it's connected to what key was pressed. The scan code can be prefixed with other data too. If the scan code is prefixed with the byte "F0", this means that the key that corresponds with the received scan code was _released_. The scan code can also be prefixed with "E0", which means that the key is part of the extended range of the keyboard. Not every key fits in the 0 - 255 range of a byte, so some keys have to reside in the extended range of the keyboard. The scan codes that this module outputs are fed into the PS2KeyboardMemory module described below.
+When a key on a PS/2 keyboard is pressed, it sends out something called a scan code. A scan code is usually a single byte. This tells the computer that it's connected to what key was pressed. The scan code can be prefixed with other data too. If the scan code is prefixed with the byte "F0", this means that the key that corresponds with the received scan code was _released_. The scan code can also be prefixed with "E0", which means that the key is part of the extended range of the keyboard. The scan codes that this module outputs are fed into the PS2KeyboardMemory module described below.
 
 ## PS2KeyboardMemory.sv
 
-The PS2KeyboardMemory module takes the scan codes from the PS2Keyboard module and maps them to a special portion of memory based on the ascii value of the key pressed.
+The PS2KeyboardMemory module takes the scan codes from the PS2Keyboard module and maps them to a special portion of memory based on the ascii value of the key pressed. Only a certain subset of keys are supported. This subset is listed by the `AsciiCode` enum near the top in the module file.
+
+If a key is currently being pressed, reading the byte stored at the location of the ASCII value of the key will return a "1". Otherwise, if the key is not pressed, it will return a "0". For example, if the "a" key is pressed ("a" has an ASCII value of 97), reading the byte stored at memory address "97" will return a "1". If the "a" key is not pressed, memory address "97" will return "0".
+
+Certain keys do not have ASCII values associated with them, such as the shift keys or the arrow keys. These keys were assigned ASCII values so their values could be read using the same addressing scheme.
 
 ## GPIO
+
+There isn't actually a module for GPIO. GPIO is just integrated into the Processor module. It uses an `ALTIOBUF` module generated with the Megafunction Wizard to handle inputs and outputs. For information on how to use the GPIO, please see the memory map in the section "(3) The Computer".
 
 # Test Modules
 
