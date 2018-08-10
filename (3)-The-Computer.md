@@ -72,6 +72,20 @@ In addition to the 64512 bytes of RAM, the processor has two sections of memory 
 | 65536 - 69632 | VRAM | This region is the currently offscreen VRAM. There are two VRAMS in the processor. The one that is offscreen can always be accessed here. You write to this VRAM to prepare the next frame to be displayed. When the frame is ready to be displayed, the VRAMs can be swapped using the "Matrix settings" register. |
 
 
+# Programming the Computer
+
+In order to program the computer, you'll need the following things:
+
+- A DE2-115 FPGA (with the compiled design uploaded.)
+- A USB to RS232 serial cable.
+- Ubuntu 16 with the gcc-mips-linux-gnu toolchain installed. It can be installed with `sudo apt-get install gcc-mips-linux-gnu` from the terminal.
+- A copy of the directory "StarterProgram" in the "Software" directory (this copy will be your program!)
+
+You can start programming using the starter program as a stub. When you're ready to test:
+
+- Compile your program by running `./compileAndOutput` in your program directory. This should produce a file called `linked.elf`
+- Upload your program using `sudo python uploadProgram.py elf -i <Path to your linked.elf file here>`. If it can't open the serial port, you'll probably have to edit `communicate.py` to point to the serial device of your USB to RS232 cable. On my system, this can be found in the `/dev/serial/by-id/` directory.
+
 ## How to read from a memory location in C
 
 In order to read/write the special registers, you need to be able to read and write to specific memory locations. This is unlike normal computer programming, where the operating system gives you memory locations to use when you allocate memory. This is how this is accomplished in C:
