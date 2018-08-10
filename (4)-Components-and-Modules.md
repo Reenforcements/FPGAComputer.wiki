@@ -21,6 +21,8 @@ This module handles UART serial communication. The module can take single bytes 
 
 I had a lot of trouble with this module. The module kept getting out of sync from the signals my laptop was sending. I think this was caused by one of two things: My first guess stems from the fact that **two different clocks never run at the exact same rate.** This might've caused the clocks to "drift" out of sync from one another over time. The solution was to restart the FPGA's counter every time it received a START bit. This limited the drift to such a small amount that it never caused data transmission loss. The other potential issue was me assuming the length of a STOP bit. I assumed it would be the same length as any other bit, but that might not have been the case.
 
+Another thing I did to improve reliability was to add synchronization registers to the RX input line. This helped with preventing metastability when reading the value of the line.
+
 ## SerialCommandProcessor.sv
 
 This module interprets the data received by the RS232 module in the form of different commands. These commands can be initiated by using the `communication.py` python script. These are the commands available to use and what they do:
@@ -54,7 +56,7 @@ In addition, the Processor module also provides a number of other functionalitie
 
 [![A simplified diagram of the processor.](https://github.com/Reenforcements/FPGAComputer/blob/master/Media/ProcessorSimplified.png?raw=true)](https://github.com/Reenforcements/FPGAComputer/blob/master/Media/ProcessorSimplified.png?raw=true)
 
-###### A simplified diagram of the processor. Click for full size. Arrows that appear out of nowhere and lead into the various modules are control lines. These are set by the Control module. The colored blocks show where pipelining registers are located.
+###### A simplified diagram of the processor (click for full size.) Arrows that appear out of nowhere and lead into the various modules are control lines. These are set by the Control module. The colored blocks show where pipelining registers are located.
 
 The processor was built to be compatible with the R2000's instruction set, MIPS I. I chose MIPS I with the ultimate goal of being able to compile C to run on the processor. C is much easier to work with than assembly or even machine code. By complying with the MIPS I instruction set, I'm able to use a C compiler when writing my programs. There were some problems I ran into along the way when trying to make model my processor after the R2000.
 
@@ -77,21 +79,41 @@ The second has to do with pipelining. Originally, the processor was not pipeline
  584:	00008810 	mfhi	s1
 ```
 
-To avoid using the result of a division by zero, the compiler performs a "branch if not equal to zero" command. It _then_ performs the division command. If the processor isn't pipelined, the branch would immediately take effect and the division would never even take place. With proper pipelining, the processor has something called a branch delay slot. This means that the processor has time to perform one more command before the branch actually takes effect. Here, the compiler relies on this branch delay slot. Before pipelining, this code did not run correctly on the processor.
+To avoid using the result of a division by zero, the compiler performs a "branch if not equal to zero" command. It _then_ performs the division command. If the processor isn't pipelined, the branch would immediately take effect and the division would never even take place. With proper pipelining, the processor has something called a branch delay slot. This means that the processor has time to perform one more command before the branch actually takes effect. Here, the compiler relies on this branch delay slot. If the division isn't by zero, the processor will branch ahead and use the division that was performed in the branch delay slot. Before pipelining, this code did not run correctly on the processor.
 
 ## PC.sv
 
+This modules handles the program counter. Its a very short module. By default, the PC starts at 1024 on reset. This can be changed by writing to the PC reset address register in the processor. The PC will take on the contents of this register upon reset. This is needed to change the start address to match the entry point of an uploaded executable.
+
 ## Control.sv
+
+This module handles all the control lines in the processor. It changes the control lines based on the current instruction fed into it. The control lines in the simplified processor diagram are the arrows that appear out of nowhere and connect to the various modules.
 
 ## RegisterFile.sv
 
+This module stores the contents of the 32 registers. Regsiter values can be read and written. If the value of a register is being read at the same time as it is being written, the read value will automatically be set to the value being written.
+
 ## ALU.sv
+
+This module performs all the math operations. In addition, it also performs math that aids in the operation of other modules. For reading/writing memory, it adds the address and the address offset together to form the address that will be accessed. It also handles subtracting one value from another for the Branch module. This allows for branching when one value is equal, less than, greater than, etc.
 
 ## Memory.sv
 
+This module is used for several different memories. For this reason, it can be instantiated with a variable amount of storage through a parameter. Internally, it uses an `ALTSYNCRAM` component instantiated with Quartus's Megafunction Wizard. The Memory module supports reading and writing bytes, halfwords, and words. It also supports the odd reading/writing commands "load word left", "load word right", "store word left", and "store word right".
+
+The first instantiated memory in the processor is the general memory. This is where the current program and its associated data resides while it's running. The memory stores up to 64512 bytes of data.
+
+Two more memories are also instantiated. These memories are smaller and are used for the swappable VRAM buffers. By instantiating smaller versions of the Memory module, all the store and load commands that the regular memory can perform are also available when reading/writing to VRAM.
+
 ## Branch.sv
 
+This module handles branching. It produces the next address for the PC based on a number of different inputs.
+
 ## LEDDisplay.sv
+
+This module drives the LED matrix display. 
+
+The LED matrix has a 1/32 scan rate, which means only 1/32 of the pixels can be on at once. This means only two rows (or 64 of the LEDS) are ON at any given time. In order to display images on the whole display, the driver pulses 
 
 ## PS2Keyboard.sv
 
