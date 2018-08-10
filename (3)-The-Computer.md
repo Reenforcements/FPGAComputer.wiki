@@ -61,6 +61,8 @@ In addition to the 64512 bytes of RAM, the processor has two sections of memory 
 |255|Seven segment display|A 32 bit word can be written to this location and it will be displayed on the DE2-115's seven segment display.|
 |259|PC reset address| This location stores the address that the program counter will use when the processor leaves the reset state. Its used by the `uploadProgram.py` program to start the processor at the entry point of the uploaded program.|
 |263| PC| This address stores the value of the program counter. This register is read only.|
+|267|Millisecond counter|This register holds the number of milliseconds since the processor was reset.|
+|271|Microsecond counter|This register holds the number of microseconds since the processor was reset.|
 |275|Matrix settings| This register contains settings for the LED Matrix. Currently there is only one setting, and it controls the swapping of the VRAMs. If you want to swap VRAMs, write a "1" to this register. **NOTE:** The VRAMs don't actually swap until this register goes zero again. You should not write to VRAM until this register goes back to zero. If you write before this register changes back to zero, you will still be writing to what's being displayed onscreen. This will cause flickering in your graphics!|
 |279|GPIO modes| This register is 8 bits and controls the modes of the 8 GPIO pins. If a bit is set to "1", the corresponding GPIO will be an output. If a bit is set to "0", the corresponding GPIO will be an input.|
 |283|GPIO outputs| This is an 8 bit register and controls the pins that are set as outputs.|
