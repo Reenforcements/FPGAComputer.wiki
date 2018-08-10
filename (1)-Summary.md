@@ -11,7 +11,7 @@ This is a project I built for my Undergraduate Summer Scholarship at Miami Unive
 ## Project Goals
 
 These were the original goals of the project:
-
+```
 ##### Basic Project Goals:
 
 - Implement a MIPS I compatible microprocessor on the DE2-115 FPGA.
@@ -29,7 +29,7 @@ These were the original goals of the project:
 - Extend the processor to support a PS2 keyboard.
 - Write a simple command prompt to allow different programs to be run by the user.
 - Create C libraries to allow easy usage of the display, keyboard input, and audio capabilities.
-
+```
 ## Finished Project Features
 
 Here's the list of features I ended up implementing:
