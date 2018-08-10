@@ -30,10 +30,6 @@ These were the original goals of the project:
 - Write a simple command prompt to allow different programs to be run by the user.
 - Create C libraries to allow easy usage of the display, keyboard input, and audio capabilities.
 
-## Note on Time Spent
-
-I'm including a note here to be fair to future USS students. I was given 9 weeks to work on this project with 3 weeks of break. **In addition to working during the 9 weeks given, I ended up working for most of the 3 week break and even worked many times on weekends. I am very dedicated to my work and tend to push very hard. Please do not expect a project outcome similar to this unless similar time, work, and dedication are put in.** I worked way harder than I was expected to, and it would be unfair to future students if I didn't mention this.
-
 ## Finished Project Features
 
 Here's the list of features I ended up implementing:
