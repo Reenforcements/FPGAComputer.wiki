@@ -26,7 +26,7 @@ I'm running Quartus and its related tools on Ubuntu. I don't think Quartus is in
 
 ![ModelSim with a very tiny font.](https://github.com/Reenforcements/FPGAComputer/blob/master/Media/ModelSimBad.png?raw=true)
 
-The solution, which I found [here]() online was to change the font size to the very odd value of `-12`. To do this, perform the following steps while ModelSim isn't running:
+The solution, which I found [here](https://stackoverflow.com/questions/31555431/the-font-of-my-modelsim-is-too-small-to-see) online was to change the font size to the very odd value of `-12`. To do this, perform the following steps while ModelSim isn't running:
 
 - Open ~/.modelsim
 - Find "textFontV2"
@@ -41,7 +41,15 @@ After these changes, the editor should look normal like this:
 
 # Megafunction Wizard Freezing
 
+When using the Megafunction Wizard on Ubuntu, the wizard will freeze as soon as you try to edit any parameters onscreen. The problem has to do with scroll bars on the Megafunction Wizard window. If you stretch the window so the scroll bars disappear before clicking anything in the window, the wizard will not freeze. I found this solution [here.](https://alteraforum.com/forum/showthread.php?t=47561)
+
 # The 19GB Compilation
+
+When I first tried to synthesize my processor, Quartus was running out of memory. I had to try my compilation on a whole different computer, one with much more ram. After I moved my Ubuntu virtual machine to the new computer, I tried compiling it again. Not only did it take a long time, but Quartus used a whopping **19 GB of RAM!** What was going on here?
+
+To make a RAM, I just declared a big array in SystemVerilog and used it as I saw fit. It turns out that, depending on how you access that array, Quartus will synthesize a completely different circuit. When Quartus sees a big array like that, it tries to synthesize an `ALTSYNCRAM` component in its place. This component will use the M9K memory blocks on the FPGA, which are very efficient in both resource usage and compile time. Because of the way I was accessing my RAM though, Quartus couldn't use these RAM blocks and instead had to make the ram out of logic elements. This was extremely inefficient in terms of both synthesis time, system memory, and the resulting circuit.
+
+To solve this, I explicitly generated my own `ALTSYNCRAM` component using the Megafunction Wizard and integrated it into my Memory module. I ran my Memory_TB in ModelSim to ensure that the functionality of my module wasn't compromised when I switched over to the `ALTSYNCRAM` component. After I verified it functioned the same, I tried compiling my design. Synthesis was not only very fast, but Quartus used so little RAM in compiling that I could switch back to my original development computer.
 
 # MIPS R2000 Diagrams
 
