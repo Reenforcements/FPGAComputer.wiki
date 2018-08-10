@@ -86,7 +86,7 @@ You can start programming using the starter program as a stub. When you're ready
 - Compile your program by running `./compileAndOutput` in your program directory. This should produce a file called `linked.elf`
 - Upload your program using `sudo python uploadProgram.py elf -i <Path to your linked.elf file here>`. If it can't open the serial port, you'll probably have to edit `communicate.py` to point to the serial device of your USB to RS232 cable. On my system, this can be found in the `/dev/serial/by-id/` directory.
 
-## How to read from a memory location in C
+## How to work with specific memory locations in C
 
 In order to read/write the special registers, you need to be able to read and write to specific memory locations. This is unlike normal computer programming, where the operating system gives you memory locations to use when you allocate memory. This is how this is accomplished in C:
 
