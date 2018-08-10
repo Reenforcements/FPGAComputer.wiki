@@ -117,7 +117,15 @@ The LED matrix has a 1/32 scan rate, which means only 1/32 of the pixels can be 
 
 ## PS2Keyboard.sv
 
+This module handles PS/2 communication with the PS/2 keyboard.
+
+The PS/2 protocol is nearly identical to RS232 serial. The major difference I found is that PS/2 is a _synchronous_ protcol, which means it runs on a clock. This is unlike RS232, which is asynchronous and doesn't use a clock. The other difference is that PS/2 has a parity bit, which is to provide a form of error checking. This parity bit is ignored in my PS/2 receiver implementation. To aid in reliability and prevent metastability, the inputs from the PS/2 keyboard are sent through synchronization registers before they are used.
+
+When a key on a PS/2 keyboard is pressed, it sends out something called a scan code. A scan code is usually a single byte. This tells the computer that it's connected to what key was pressed. The scan code can be prefixed with other data too. If the scan code is prefixed with the byte "F0", this means that the key that corresponds with the received scan code was _released_. The scan code can also be prefixed with "E0", which means that the key is part of the extended range of the keyboard. Not every key fits in the 0 - 255 range of a byte, so some keys have to reside in the extended range of the keyboard. The scan codes that this module outputs are fed into the PS2KeyboardMemory module described below.
+
 ## PS2KeyboardMemory.sv
+
+The PS2KeyboardMemory module takes the scan codes from the PS2Keyboard module and maps them to a special portion of memory based on the ascii value of the key pressed.
 
 ## GPIO
 
