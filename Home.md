@@ -1,3 +1,5 @@
+This Wiki is split up into 6 different sections that can be accessed from the side bar.
+
 ## (1) Summary
 
 This section provides an overview of the project.
