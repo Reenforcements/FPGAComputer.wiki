@@ -39,6 +39,8 @@ In addition to the above features, a serial route was chosen as opposed to memor
 
 The processor's clock speed was mostly determined by the max speed of the `LPM_DIVIDE` module. Division takes a long time and is by far the longest circuit path in the whole processor. I figured out I could speed things up a little by pipelining the division once. This was perfectly ok, because we won't be reading the result of the division until at least one cycle later anyways from the `LO` register.
 
+### PS/2 Keyboard
+
 For keyboard input, scan codes are read from the PS/2 keyboard according to the PS/2 protocol. A scan code is what the keyboard sends to tell the computer what key was pressed. The scan code will be prefixed with other information if the key was released instead of pressed or the key is in the extended range of the keyboard. Only a certain subset of scan codes are supported. Each scan code is mapped to an ascii value. For example, if the "a" key is pressed, a "1" will be placed in memory at the location of the ascii value for "a". The ascii value for "a" is 97, so if the a key is currently being pressed, there will be a "1" at memory address 97. If the "a" key is not pressed, memory addres 97 will contain a "0". This makes it easy to check if a certain key is being pressed while programming. For the keys that don't have ascii values, such as shift or the arrow keys, ascii values are assigned to them. A list of supported keys can be found in the `PS2KeyboardMemory.sv` file.
 
 ### LED Matrix and Swappable VRAM Buffers
